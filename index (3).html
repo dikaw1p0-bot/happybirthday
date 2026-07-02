@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday</title>
+
+    <!-- Google Fonts via @import (HTTPS) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Playfair Display', serif;
+            background: #1a0a1e;
+            cursor: default;
+            user-select: none;
+        }
+
+        /* ----- ANIMATED SKY BACKGROUND ----- */
+        .sky {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(145deg, #2d1b3a, #6c2e5f, #c95d6e, #f5a97f, #f8c291, #74b9ff, #2d3436);
+            background-size: 400% 400%;
+            animation: skyGradient 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes skyGradient {
+            0% {
+                background-position: 0% 20%;
+            }
+            25% {
+                background-position: 40% 60%;
+            }
+            50% {
+                background-position: 80% 30%;
+            }
+            75% {
+                background-position: 60% 80%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* ----- STARS (berkedip) ----- */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+        }
+        @keyframes twinkle {
+            0% {
+                opacity: 0.15;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* ----- CLOUDS (melayang) ----- */
+        .clouds-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+            backdrop-filter: blur(1px);
+            box-shadow: 0 0 60px rgba(255, 255, 255, 0.05);
+            animation: cloudDrift var(--speed, 40s) linear infinite alternate;
+        }
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 9999px;
+        }
+        .cloud::before {
+            width: 60%;
+            height: 60%;
+            top: -30%;
+            left: 10%;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.03);
+        }
+        .cloud::after {
+            width: 50%;
+            height: 50%;
+            top: -20%;
+            right: 10%;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.03);
+        }
+        @keyframes cloudDrift {
+            0% {
+                transform: translateX(-20vw) scale(1);
+            }
+            100% {
+                transform: translateX(20vw) scale(1.05);
+            }
+        }
+
+        /* ----- CANVAS (confetti) ----- */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* ----- MAIN CONTENT ----- */
+        .content {
+            position: relative;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            pointer-events: none;
+        }
+        .content * {
+            pointer-events: auto;
+        }
+
+        /* ----- TITLE (shimmer emas) ----- */
+        .title-wrapper {
+            margin-bottom: 0.5rem;
+            perspective: 800px;
+            transition: transform 0.1s ease-out;
+        }
+        .birthday-title {
+            font-family: 'Great Vibes', 'Playfair Display', cursive;
+            font-size: clamp(3rem, 12vw, 6.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            color: #f9d976;
+            background: linear-gradient(135deg, #f9d976, #f39c12, #f9d976, #f1c40f);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmerGold 4s ease-in-out infinite alternate;
+            text-shadow: 0 0 40px rgba(243, 156, 18, 0.3), 0 0 80px rgba(243, 156, 18, 0.15);
+            filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.2));
+            letter-spacing: 0.04em;
+        }
+        @keyframes shimmerGold {
+            0% {
+                background-position: 0% 50%;
+                filter: drop-shadow(0 4px 20px rgba(243, 156, 18, 0.25));
+            }
+            50% {
+                filter: drop-shadow(0 4px 40px rgba(243, 156, 18, 0.45));
+            }
+            100% {
+                background-position: 100% 50%;
+                filter: drop-shadow(0 4px 20px rgba(243, 156, 18, 0.25));
+            }
+        }
+
+        .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1rem, 2.5vw, 1.6rem);
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-top: -0.2rem;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ----- STATIC MESSAGE (tulisan kecil, bukan canvas) ----- */
+        .custom-message {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.4rem, 4vw, 2.6rem);
+            color: #f9d976;
+            text-shadow: 0 0 30px rgba(243, 156, 18, 0.25);
+            margin-top: 1.2rem;
+            padding: 0.5rem 1.5rem;
+            background: rgba(0, 0, 0, 0.12);
+            border-radius: 50px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 215, 0, 0.12);
+            line-height: 1.4;
+            letter-spacing: 0.02em;
+        }
+
+        /* ----- BALLOONS ----- */
+        .balloons {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .balloon {
+            position: absolute;
+            width: 70px;
+            height: 90px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            animation: floatBalloon var(--dur, 4s) ease-in-out infinite alternate;
+            transform-origin: bottom center;
+            box-shadow: inset -10px -10px 30px rgba(0, 0, 0, 0.2), 0 8px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.1s ease-out;
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 1px;
+        }
+        .balloon::before {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: inherit;
+            border-radius: 0 0 50% 50%;
+            clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+            filter: brightness(0.7);
+        }
+        .balloon .gloss {
+            position: absolute;
+            top: 12%;
+            left: 18%;
+            width: 30%;
+            height: 25%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .balloon--left {
+            left: 5%;
+            top: 20%;
+            --dur: 3.8s;
+            background: radial-gradient(ellipse at 30% 30%, #ff6b9d, #c0397a);
+        }
+        .balloon--right {
+            right: 5%;
+            top: 15%;
+            --dur: 4.6s;
+            background: radial-gradient(ellipse at 30% 30%, #74b9ff, #2d6a9f);
+        }
+        .balloon--left2 {
+            left: 2%;
+            top: 55%;
+            --dur: 5.2s;
+            background: radial-gradient(ellipse at 30% 30%, #fdcb6e, #d4a017);
+            width: 55px;
+            height: 70px;
+        }
+        .balloon--right2 {
+            right: 2%;
+            top: 60%;
+            --dur: 4.0s;
+            background: radial-gradient(ellipse at 30% 30%, #a29bfe, #6c5ce7);
+            width: 60px;
+            height: 78px;
+        }
+
+        @keyframes floatBalloon {
+            0% {
+                transform: translateY(0px) rotate(-3deg) scale(1);
+            }
+            100% {
+                transform: translateY(-30px) rotate(3deg) scale(1.04);
+            }
+        }
+
+        /* ----- FOOTER ----- */
+        .footer {
+            position: fixed;
+            bottom: 1.2rem;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 30;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 0.1em;
+            pointer-events: none;
+            transition: color 0.4s;
+        }
+        .footer:hover {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 768px) {
+            .balloon {
+                width: 50px;
+                height: 65px;
+            }
+            .balloon--left2,
+            .balloon--right2 {
+                width: 40px;
+                height: 52px;
+            }
+            .balloon::after {
+                height: 20px;
+                bottom: -20px;
+            }
+            .balloon--left {
+                left: 2%;
+                top: 25%;
+            }
+            .balloon--right {
+                right: 2%;
+                top: 20%;
+            }
+            .balloon--left2 {
+                left: 1%;
+                top: 60%;
+            }
+            .balloon--right2 {
+                right: 1%;
+                top: 65%;
+            }
+            .custom-message {
+                font-size: 1.2rem;
+                padding: 0.4rem 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .balloon {
+                width: 38px;
+                height: 50px;
+            }
+            .balloon--left2,
+            .balloon--right2 {
+                width: 30px;
+                height: 40px;
+            }
+            .balloon .gloss {
+                display: none;
+            }
+            .birthday-title {
+                font-size: clamp(2.4rem, 10vw, 3.6rem);
+            }
+            .subtitle {
+                font-size: 0.7rem;
+                letter-spacing: 0.2em;
+            }
+            .custom-message {
+                font-size: 1rem;
+                padding: 0.3rem 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SKY BACKGROUND -->
+    <div class="sky" aria-hidden="true"></div>
+
+    <!-- STARS -->
+    <div class="stars" id="stars" aria-hidden="true"></div>
+
+    <!-- CLOUDS -->
+    <div class="clouds-layer" aria-hidden="true">
+        <div class="cloud" style="width:220px;height:60px;top:8%;left:-10%;--speed:45s;opacity:0.6;"></div>
+        <div class="cloud" style="width:300px;height:80px;top:18%;left:30%;--speed:55s;opacity:0.4;"></div>
+        <div class="cloud" style="width:180px;height:50px;top:5%;left:60%;--speed:38s;opacity:0.5;"></div>
+        <div class="cloud" style="width:260px;height:70px;top:30%;left:70%;--speed:50s;opacity:0.35;"></div>
+        <div class="cloud" style="width:200px;height:55px;top:45%;left:-5%;--speed:42s;opacity:0.45;"></div>
+        <div class="cloud" style="width:280px;height:75px;top:55%;left:50%;--speed:48s;opacity:0.3;"></div>
+        <div class="cloud" style="width:160px;height:45px;top:70%;left:20%;--speed:36s;opacity:0.4;"></div>
+        <div class="cloud" style="width:240px;height:65px;top:82%;left:60%;--speed:52s;opacity:0.25;"></div>
+    </div>
+
+    <!-- BALLOONS -->
+    <div class="balloons" aria-hidden="true">
+        <div class="balloon balloon--left"><div class="gloss"></div></div>
+        <div class="balloon balloon--right"><div class="gloss"></div></div>
+        <div class="balloon balloon--left2"><div class="gloss"></div></div>
+        <div class="balloon balloon--right2"><div class="gloss"></div></div>
+    </div>
+
+    <!-- CANVAS (confetti) -->
+    <canvas id="canvas"></canvas>
+
+    <!-- MAIN CONTENT -->
+    <div class="content" id="content">
+        <div class="title-wrapper" id="titleWrapper">
+            <h1 class="birthday-title">Happy Birthday, Mas Bagus</h1>
+        </div>
+        <p class="subtitle">✨ Semoga hari ini penuh kebahagiaan ✨</p>
+
+        <!-- TULISAN KECIL (STATIS, LANGSUNG DI HTML) -->
+        <div class="custom-message">
+            Selamat ulang tahun, semoga panjang umur dan sehat selalu ya mas
+        </div>
+        <!-- Anda bisa mengubah teks di atas sesuai keinginan -->
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">Made with ❤️ by Dika</div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // --- SETUP CANVAS ---
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+
+            function resizeCanvas() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // --- STARS ---
+            (function createStars() {
+                const container = document.getElementById('stars');
+                const count = 120;
+                for (let i = 0; i < count; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const size = 1.5 + Math.random() * 3.5;
+                    star.style.width = size + 'px';
+                    star.style.height = size + 'px';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+                    star.style.animationDelay = (Math.random() * 5) + 's';
+                    star.style.opacity = 0.2 + Math.random() * 0.5;
+                    container.appendChild(star);
+                }
+            })();
+
+            // --- CONFETTI (ringan) ---
+            const confetti = [];
+            const CONFETTI_COUNT = 120;
+
+            class ConfettiPiece {
+                constructor() {
+                    this.reset(true);
+                }
+                reset(init) {
+                    this.x = Math.random() * W;
+                    this.y = init ? -Math.random() * H * 0.5 : -20;
+                    this.w = 4 + Math.random() * 7;
+                    this.h = 2 + Math.random() * 4;
+                    const colors = [
+                        `hsl(${330 + Math.random() * 30}, 80%, 65%)`,
+                        `hsl(${20 + Math.random() * 30}, 85%, 60%)`,
+                        `hsl(${45 + Math.random() * 20}, 90%, 55%)`,
+                        `hsl(${270 + Math.random() * 30}, 70%, 65%)`,
+                        `hsl(${190 + Math.random() * 30}, 70%, 60%)`,
+                        `hsl(${0 + Math.random() * 30}, 80%, 65%)`,
+                    ];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.rotation = Math.random() * 360;
+                    this.rotSpeed = (Math.random() - 0.5) * 10;
+                    this.vx = (Math.random() - 0.5) * 1.0;
+                    this.vy = 1.0 + Math.random() * 1.8;
+                    this.gravity = 0.04 + Math.random() * 0.02;
+                    this.friction = 0.99;
+                    this.opacity = 0.8 + Math.random() * 0.2;
+                }
+                update() {
+                    this.vy += this.gravity;
+                    this.vx *= this.friction;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.rotation += this.rotSpeed;
+                    if (this.y > H + 30) {
+                        this.reset(false);
+                    }
+                    if (this.x < -30) this.x = W + 20;
+                    if (this.x > W + 30) this.x = -20;
+                }
+                draw(ctx) {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation * Math.PI / 180);
+                    ctx.globalAlpha = this.opacity;
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = 'rgba(0,0,0,0.1)';
+                    ctx.shadowBlur = 3;
+                    ctx.fillRect(-this.w / 2, -this.h / 2, this.w, this.h);
+                    ctx.restore();
+                }
+            }
+
+            for (let i = 0; i < CONFETTI_COUNT; i++) {
+                confetti.push(new ConfettiPiece());
+            }
+
+            // --- ANIMATION LOOP ---
+            function animate() {
+                ctx.clearRect(0, 0, W, H);
+
+                for (const p of confetti) {
+                    p.update();
+                    p.draw(ctx);
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            // --- PARALLAX ---
+            const titleWrapper = document.getElementById('titleWrapper');
+            const balloons = document.querySelectorAll('.balloon');
+            const content = document.getElementById('content');
+
+            document.addEventListener('mousemove', function(e) {
+                const x = (e.clientX / W - 0.5) * 2;
+                const y = (e.clientY / H - 0.5) * 2;
+
+                if (titleWrapper) {
+                    titleWrapper.style.transform = `translate(${x * 8}px, ${y * 6}px)`;
+                }
+
+                balloons.forEach((b, i) => {
+                    const factor = 6 + i * 2;
+                    const dx = x * factor * (i % 2 === 0 ? 1 : -1);
+                    const dy = y * factor * 0.6;
+                    b.style.transform =
+                        `translate(${dx}px, ${dy}px) rotate(${x * 2}deg)`;
+                });
+
+                if (content) {
+                    content.style.transform = `translate(${x * 2}px, ${y * 2}px)`;
+                }
+            });
+
+            // --- START ---
+            animate();
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                for (const p of confetti) {
+                    if (p.x > W) p.x = W - 10;
+                    if (p.y > H) p.y = H - 10;
+                }
+            });
+
+            console.log('🎈 Selamat Ulang Tahun! 🎈');
+        })();
+    </script>
+
+</body>
+</html>
